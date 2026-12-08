@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>GLM 用量面板</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<main class="page">
+
+  <header class="topbar">
+    <div class="topbar-title">
+      <h1>GLM 用量面板</h1>
+      <p class="subtitle">智谱 Coding Plan 团队版 · 5 小时 / 每周限额</p>
+    </div>
+    <div class="topbar-actions">
+      <span class="chip chip-level" id="levelChip" hidden></span>
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="切换深浅主题" title="切换深浅主题">
+        <svg class="icon icon-moon" viewBox="0 0 16 16" width="17" height="17" aria-hidden="true" fill="currentColor"><path d="M13.4 9.9A5.8 5.8 0 0 1 6.1 2.6 5.8 5.8 0 1 0 13.4 9.9Z"/></svg>
+        <svg class="icon icon-sun" viewBox="0 0 16 16" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="3"/><path d="M8 1.4v1.7M8 12.9v1.7M1.4 8h1.7M12.9 8h1.7M3.4 3.4l1.2 1.2M11.4 11.4l1.2 1.2M12.6 3.4l-1.2 1.2M4.6 11.4l-1.2 1.2"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <noscript><div class="banner banner-error">此页面需要启用 JavaScript 才能查询额度。</div></noscript>
+
+  <div class="banner banner-error" id="errorBanner" role="alert" hidden></div>
+  <div class="banner banner-demo" id="demoBanner" hidden>演示模式 —— 当前显示的是示例数据；保存真实凭据后自动切换。</div>
+
+  <details class="card config" id="configCard" open>
+    <summary>
+      <span class="summary-title">凭据配置</span>
+      <span class="chip chip-state" id="configState">未配置</span>
+      <span class="chevron" aria-hidden="true"></span>
+    </summary>
+    <form class="config-body" id="configForm" autocomplete="off">
+      <div class="field">
+        <label for="fKey">API Key</label>
+        <div class="key-row">
+          <input id="fKey" type="password" spellcheck="false" placeholder="团队 API Key">
+          <button class="icon-btn key-toggle" id="keyToggle" type="button" aria-label="显示或隐藏 API Key" title="显示或隐藏">
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.6 8s2.4-3.8 6.4-3.8S14.4 8 14.4 8 12 11.8 8 11.8 1.6 8 1.6 8Z"/><circle cx="8" cy="8" r="2"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="fOrg">组织 ID</label>
+        <input id="fOrg" type="text" spellcheck="false" placeholder="形如 org-xxxxxxxx">
+      </div>
+      <div class="field">
+        <label for="fProj">项目 ID</label>
+        <input id="fProj" type="text" spellcheck="false" placeholder="形如 proj-xxxxxxxx">
+      </div>
+      <div class="config-actions">
+        <button class="btn btn-primary" id="saveBtn" type="submit">保存并查询</button>
+      </div>
+      <p class="hint">三项凭据缺一不可。组织 ID 与项目 ID 可在团队管理后台「用量统计」页（bigmodel.cn/coding-plan/team/…）的网址里看到，需要向团队管理员索取。凭据仅保存在本浏览器，查询经本机服务直连智谱官方接口，不经过任何第三方。</p>
+    </form>
+  </details>
+
+  <section class="tiles" aria-label="额度使用情况">
+    <article class="card tile" id="tile5h">
+      <div class="tile-head">
+        <h2 class="tile-label">5 小时窗口</h2>
+        <span class="chip chip-warn" id="chip5h" hidden>
+          <svg class="chip-icon chip-icon-warn" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M8 2 14.6 13.6H1.4L8 2Z"/><path d="M8 6.2v3"/></svg>
+          <svg class="chip-icon chip-icon-crit" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M8 1.8 14.2 8 8 14.2 1.8 8Z"/><path d="M8 5.4v3.4"/></svg>
+          <span id="chip5hText"></span>
+        </span>
+      </div>
+      <p class="tile-value"><span class="v" id="v5h">—</span><span class="unit" id="u5h" hidden>%</span></p>
+      <div class="meter" id="meter5h" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="5 小时窗口已用额度百分比">
+        <div class="meter-fill" id="fill5h"></div>
+      </div>
+      <p class="tile-foot" id="foot5h">尚无数据</p>
+    </article>
+
+    <article class="card tile" id="tileWeek">
+      <div class="tile-head">
+        <h2 class="tile-label">每周窗口</h2>
+        <span class="chip chip-warn" id="chipWeek" hidden>
+          <svg class="chip-icon chip-icon-warn" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M8 2 14.6 13.6H1.4L8 2Z"/><path d="M8 6.2v3"/></svg>
+          <svg class="chip-icon chip-icon-crit" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M8 1.8 14.2 8 8 14.2 1.8 8Z"/><path d="M8 5.4v3.4"/></svg>
+          <span id="chipWeekText"></span>
+        </span>
+      </div>
+      <p class="tile-value"><span class="v" id="vWeek">—</span><span class="unit" id="uWeek" hidden>%</span></p>
+      <div class="meter" id="meterWeek" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="每周窗口已用额度百分比">
+        <div class="meter-fill" id="fillWeek"></div>
+      </div>
+      <p class="tile-foot" id="footWeek">尚无数据</p>
+    </article>
+  </section>
+
+  <details class="card raw">
+    <summary>
+      <span class="summary-title">数据明细</span>
+      <span class="summary-sub">接口原始返回 · 该接口未见于官方公开文档，形态可能随官方调整</span>
+      <span class="chevron" aria-hidden="true"></span>
+    </summary>
+    <div class="raw-body">
+      <table class="raw-table">
+        <caption class="sr-only">额度数据明细</caption>
+        <tbody>
+          <tr><th scope="row">套餐档位</th><td id="rawLevel">—</td></tr>
+          <tr><th scope="row">5 小时已用</th><td id="raw5">—</td></tr>
+          <tr><th scope="row">5 小时重置于</th><td id="raw5r">—</td></tr>
+          <tr><th scope="row">每周已用</th><td id="rawW">—</td></tr>
+          <tr><th scope="row">每周重置于</th><td id="rawWr">—</td></tr>
+          <tr><th scope="row">最近查询</th><td id="rawTime">—</td></tr>
+        </tbody>
+      </table>
+      <pre class="raw-json" id="rawJson">—</pre>
+    </div>
+  </details>
+
+  <footer class="statusbar">
+    <span class="status-item" id="lastUpdated">尚未查询</span>
+    <span class="status-spacer"></span>
+    <div class="auto-group">
+      <label class="switch">
+        <input type="checkbox" id="autoRefresh" checked>
+        <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+        <span class="switch-label">自动刷新</span>
+      </label>
+      <select class="interval-select" id="intervalSelect" aria-label="自动刷新间隔">
+        <option value="60000">60 秒</option>
+        <option value="300000">5 分钟</option>
+        <option value="600000">10 分钟</option>
+        <option value="1800000">30 分钟</option>
+      </select>
+    </div>
+    <span class="status-item status-next" id="nextRefresh"></span>
+    <button class="btn" id="refreshBtn" type="button">刷新</button>
+  </footer>
+
+</main>
+</body>
+</html>
